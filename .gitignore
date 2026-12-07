@@ -2,6 +2,7 @@
 .idea
 .tmp
 .phpunit.result.cache
+.phpunit.cache
 composer.lock
 phpunit.xml
 clover.xml
