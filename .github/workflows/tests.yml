@@ -50,7 +50,7 @@ jobs:
         run: vendor/bin/phpunit --coverage-clover clover.xml
 
       - name: Upload coverage results to Coveralls
-        if: matrix.analysis
+        if: matrix.analysis && github.repository == 'slimphp/Slim-Psr7'
         uses: coverallsapp/github-action@v2
         with:
           file: clover.xml
