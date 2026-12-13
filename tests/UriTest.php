@@ -105,6 +105,13 @@ class UriTest extends TestCase
         $this->assertEquals('bob%40example.com:pass%3Aword', $uri->getUserInfo());
     }
 
+    public function testWithUserInfoEncodesNonAsciiCharactersAsUtf8Sequences()
+    {
+        $uri = $this->uriFactory()->withUserInfo('us' . "\u{00E9}" . 'r', 'p' . "\u{00E4}" . 'ss');
+
+        $this->assertEquals('us%C3%A9r:p%C3%A4ss', $uri->getUserInfo());
+    }
+
     public function testWithUserInfoRemovesPassword()
     {
         $uri = $this->uriFactory()->withUserInfo('bob');
