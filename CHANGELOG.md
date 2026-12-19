@@ -3,15 +3,22 @@
 ## [Unreleased]
 
 ### Fixed
+### Added
+### Changed
+### Deleted
+
+## 1.9.0 - 2026-12-19
+
+### Fixed
 
 - Stop `withAddedHeader()` from changing the headers of the original request or response ([GHSA-qjg3-3jm7-c72h](https://github.com/slimphp/Slim-Psr7/security/advisories/GHSA-qjg3-3jm7-c72h))
+- Reject cookie domains and paths that contain `;` or control characters ([GHSA-4527-qqg9-hmh2](https://github.com/slimphp/Slim-Psr7/security/advisories/GHSA-4527-qqg9-hmh2))
 
-### Added
 ### Changed
 
 - Match header names case-insensitively only, as PSR-7 requires. `_` no longer matches `-`, and a leading `http-` is no longer removed, so `getHeader('HTTP_ACCEPT')` no longer finds the `Accept` header and `withHeader('Content_Type', ...)` sets a header named `Content_Type` ([GHSA-wpq2-j7jw-g9rq](https://github.com/slimphp/Slim-Psr7/security/advisories/GHSA-wpq2-j7jw-g9rq))
 
-### Deleted
+**Full Changelog**: https://github.com/slimphp/Slim-Psr7/compare/1.8.2...1.9.0
 
 ## 1.8.2 - 2026-12-07
 

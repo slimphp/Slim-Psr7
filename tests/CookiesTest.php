@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Slim\Tests\Psr7;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -289,5 +290,42 @@ class CookiesTest extends TestCase
         $cookies = new Cookies();
         $cookies->set('foo', ['value' => 'bar', 'samesite' => 'None']);
         $this->assertEquals('foo=bar; SameSite=None', $cookies->toHeaders()[0]);
+    }
+
+    /**
+     * @dataProvider provideInvalidDomainsAndPaths
+     */
+    #[DataProvider('provideInvalidDomainsAndPaths')]
+    public function testToHeadersRejectsInvalidDomainOrPath(string $attribute, string $value): void
+    {
+        $cookies = new Cookies();
+        $cookies->set('foo', ['value' => 'bar', $attribute => $value]);
+
+        $this->expectException(InvalidArgumentException::class);
+
+        $cookies->toHeaders();
+    }
+
+    public static function provideInvalidDomainsAndPaths(): array
+    {
+        return [
+            'domain with semicolon' => ['domain', 'example.com; Secure'],
+            'domain with NUL' => ['domain', "example.com\0"],
+            'domain with tab' => ['domain', "example.com\t"],
+            'path with semicolon' => ['path', '/; Domain=example.org'],
+            'path with DEL' => ['path', "/foo\x7F"],
+            'path with newline' => ['path', "/foo\n"],
+        ];
+    }
+
+    public function testToHeadersRejectsInvalidDefaultDomain(): void
+    {
+        $cookies = new Cookies();
+        $cookies->setDefaults(['domain' => 'example.com; Secure']);
+        $cookies->set('foo', 'bar');
+
+        $this->expectException(InvalidArgumentException::class);
+
+        $cookies->toHeaders();
     }
 }
