@@ -5,6 +5,9 @@
 ### Fixed
 ### Added
 ### Changed
+
+- Match header names case-insensitively only, as PSR-7 requires. `_` no longer matches `-`, and a leading `http-` is no longer removed, so `getHeader('HTTP_ACCEPT')` no longer finds the `Accept` header and `withHeader('Content_Type', ...)` sets a header named `Content_Type` ([GHSA-wpq2-j7jw-g9rq](https://github.com/slimphp/Slim-Psr7/security/advisories/GHSA-wpq2-j7jw-g9rq))
+
 ### Deleted
 
 ## 1.8.2 - 2026-12-07

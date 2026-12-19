@@ -24,7 +24,7 @@ class HeadersTest extends TestCase
     public function testCreateFromGlobals()
     {
         $GLOBALS['getallheaders_return'] = [
-            'HTTP_ACCEPT' => 'application/json',
+            'Accept' => 'application/json',
         ];
 
         $headers = Headers::createFromGlobals();
@@ -32,7 +32,7 @@ class HeadersTest extends TestCase
         unset($GLOBALS['getallheaders_return']);
 
         $this->assertEquals(['accept' => ['application/json']], $headers->getHeaders());
-        $this->assertEquals(['ACCEPT' => ['application/json']], $headers->getHeaders(true));
+        $this->assertEquals(['Accept' => ['application/json']], $headers->getHeaders(true));
     }
 
     public function testCreateFromGlobalsUsesEmptyArrayIfGetAllHeadersReturnsFalse()
@@ -97,7 +97,7 @@ class HeadersTest extends TestCase
 
         $this->assertEquals(['application/json', 'text/html'], $headers->getHeader('accept'));
         $this->assertEquals(['application/json', 'text/html'], $headers->getHeader('Accept'));
-        $this->assertEquals(['application/json', 'text/html'], $headers->getHeader('HTTP_ACCEPT'));
+        $this->assertEquals(['application/json', 'text/html'], $headers->getHeader('ACCEPT'));
     }
 
     public function testGetHeaderReturnsValidatedAndTrimedHeaderDefaultValue()
@@ -163,14 +163,14 @@ class HeadersTest extends TestCase
 
         $this->assertTrue($headers->hasHeader('accept'));
         $this->assertTrue($headers->hasHeader('Accept'));
-        $this->assertTrue($headers->hasHeader('HTTP_ACCEPT'));
+        $this->assertTrue($headers->hasHeader('ACCEPT'));
     }
 
     public function testGetHeaders()
     {
         $headers = new Headers([
-            'HTTP_ACCEPT' => 'text/html',
-            'HTTP_CONTENT_TYPE' => 'application/json',
+            'ACCEPT' => 'text/html',
+            'CONTENT-TYPE' => 'application/json',
         ]);
 
         $expectedNormalizedHeaders = [
@@ -184,8 +184,8 @@ class HeadersTest extends TestCase
     public function testGetHeadersPreservesOriginalCase()
     {
         $headers = new Headers([
-            'HTTP_ACCEPT' => 'text/html',
-            'HTTP_CONTENT_TYPE' => 'application/json',
+            'ACCEPT' => 'text/html',
+            'CONTENT-TYPE' => 'application/json',
         ]);
 
         $expectedOriginalHeaders = [
@@ -289,5 +289,49 @@ class HeadersTest extends TestCase
         }
 
         return $tests;
+    }
+
+    public function testHeaderNameWithHttpPrefixIsDistinctHeader(): void
+    {
+        $headers = new Headers([
+            'Http-Accept' => 'text/html',
+            'Accept' => 'application/json',
+        ]);
+
+        $this->assertSame(['application/json'], $headers->getHeader('Accept'));
+        $this->assertSame(['text/html'], $headers->getHeader('http-accept'));
+        $this->assertSame(
+            ['Http-Accept' => ['text/html'], 'Accept' => ['application/json']],
+            $headers->getHeaders(true)
+        );
+    }
+
+    public function testHeaderNameWithUnderscoreIsDistinctHeader(): void
+    {
+        $headers = new Headers([
+            'X_Custom' => 'a',
+            'X-Custom' => 'b',
+        ]);
+
+        $this->assertSame(['a'], $headers->getHeader('x_custom'));
+        $this->assertSame(['b'], $headers->getHeader('x-custom'));
+        $this->assertSame(['X_Custom' => ['a'], 'X-Custom' => ['b']], $headers->getHeaders(true));
+    }
+
+    public function testHeaderNameIsMatchedCaseInsensitivelyOnly(): void
+    {
+        $headers = new Headers(['Content-Type' => 'application/json']);
+
+        $this->assertTrue($headers->hasHeader('CONTENT-TYPE'));
+        $this->assertFalse($headers->hasHeader('Content_Type'));
+        $this->assertFalse($headers->hasHeader('HTTP_CONTENT_TYPE'));
+    }
+
+    public function testHeaderNameIsStoredAsGiven(): void
+    {
+        $headers = new Headers(['HTTP-' => 'value']);
+
+        $this->assertSame(['HTTP-' => ['value']], $headers->getHeaders(true));
+        $this->assertSame(['http-' => ['value']], $headers->getHeaders());
     }
 }

@@ -216,4 +216,20 @@ class ServerRequestFactoryTest extends ServerRequestFactoryTestCase
         $env = Environment::mock();
         $this->createServerRequestFactory()->createServerRequest('GET', new stdClass(), $env);
     }
+
+    public function testCreateFromGlobalsKeepsHeaderNamesFromServerParams(): void
+    {
+        $_SERVER = Environment::mock([
+            'HTTP_HOST' => 'example.com',
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_HTTP_ACCEPT' => 'text/html',
+            'REQUEST_METHOD' => 'GET',
+            'REQUEST_URI' => '/foo',
+        ]);
+
+        $request = ServerRequestFactory::createFromGlobals();
+
+        $this->assertSame(['application/json'], $request->getHeader('Accept'));
+        $this->assertSame(['text/html'], $request->getHeader('Http-Accept'));
+    }
 }
