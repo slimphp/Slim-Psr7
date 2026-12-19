@@ -20,8 +20,10 @@ use function gmdate;
 use function in_array;
 use function is_array;
 use function is_string;
+use function preg_match;
 use function preg_split;
 use function rtrim;
+use function sprintf;
 use function strtolower;
 use function strtotime;
 use function urldecode;
@@ -140,10 +142,12 @@ class Cookies
         $result = urlencode($name) . '=' . urlencode($properties['value']);
 
         if (isset($properties['domain'])) {
+            $this->validateAttributeValue((string) $properties['domain'], 'domain');
             $result .= '; domain=' . $properties['domain'];
         }
 
         if (isset($properties['path'])) {
+            $this->validateAttributeValue((string) $properties['path'], 'path');
             $result .= '; path=' . $properties['path'];
         }
 
@@ -179,6 +183,18 @@ class Cookies
         }
 
         return $result;
+    }
+
+    /**
+     * @throws InvalidArgumentException
+     */
+    private function validateAttributeValue(string $value, string $attribute): void
+    {
+        if (preg_match('/[;\x00-\x1F\x7F]/', $value) === 1) {
+            throw new InvalidArgumentException(
+                sprintf('Cookie %s must not contain ";" or control characters.', $attribute)
+            );
+        }
     }
 
     /**
