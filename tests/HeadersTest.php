@@ -327,6 +327,16 @@ class HeadersTest extends TestCase
         $this->assertFalse($headers->hasHeader('HTTP_CONTENT_TYPE'));
     }
 
+    public function testAddHeaderOnCloneDoesNotChangeOriginal(): void
+    {
+        $headers = new Headers(['X-Foo' => 'one']);
+        $clone = clone $headers;
+        $clone->addHeader('X-Foo', 'two');
+
+        $this->assertSame(['one'], $headers->getHeader('X-Foo'));
+        $this->assertSame(['one', 'two'], $clone->getHeader('X-Foo'));
+    }
+
     public function testHeaderNameIsStoredAsGiven(): void
     {
         $headers = new Headers(['HTTP-' => 'value']);

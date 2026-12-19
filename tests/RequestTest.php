@@ -464,4 +464,13 @@ class RequestTest extends TestCase
 
         $this->requestFactory()->withParsedBody(false);
     }
+
+    public function testWithAddedHeaderDoesNotChangeOriginal(): void
+    {
+        $request = $this->requestFactory()->withHeader('X-Foo', 'one');
+        $clone = $request->withAddedHeader('X-Foo', 'two');
+
+        $this->assertSame(['one'], $request->getHeader('X-Foo'));
+        $this->assertSame(['one', 'two'], $clone->getHeader('X-Foo'));
+    }
 }

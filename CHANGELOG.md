@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+
+- Stop `withAddedHeader()` from changing the headers of the original request or response ([GHSA-qjg3-3jm7-c72h](https://github.com/slimphp/Slim-Psr7/security/advisories/GHSA-qjg3-3jm7-c72h))
+
 ### Added
 ### Changed
 
