@@ -20,10 +20,7 @@ use function is_array;
 use function is_numeric;
 use function is_string;
 use function preg_match;
-use function strpos;
 use function strtolower;
-use function strtr;
-use function substr;
 use function trim;
 
 class Headers implements HeadersInterface
@@ -155,17 +152,11 @@ class Headers implements HeadersInterface
      */
     protected function normalizeHeaderName(string $name, bool $preserveCase = false): string
     {
-        $name = strtr($name, '_', '-');
-
-        if (!$preserveCase) {
-            $name = strtolower($name);
+        if ($preserveCase) {
+            return $name;
         }
 
-        if (strpos(strtolower($name), 'http-') === 0) {
-            $name = substr($name, 5);
-        }
-
-        return $name;
+        return strtolower($name);
     }
 
     /**
