@@ -42,6 +42,13 @@ class Headers implements HeadersInterface
         $this->setHeaders($headers);
     }
 
+    public function __clone()
+    {
+        foreach ($this->headers as $normalizedName => $header) {
+            $this->headers[$normalizedName] = clone $header;
+        }
+    }
+
     /**
      * {@inheritdoc}
      */
