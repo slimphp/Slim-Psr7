@@ -188,4 +188,13 @@ class ResponseTest extends TestCase
         $response = new Response();
         $this->assertEmpty($response->getHeaders());
     }
+
+    public function testWithAddedHeaderDoesNotChangeOriginal(): void
+    {
+        $response = (new Response())->withHeader('X-Foo', 'one');
+        $clone = $response->withAddedHeader('X-Foo', 'two');
+
+        $this->assertSame(['one'], $response->getHeader('X-Foo'));
+        $this->assertSame(['one', 'two'], $clone->getHeader('X-Foo'));
+    }
 }
