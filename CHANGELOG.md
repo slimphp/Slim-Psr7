@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+
+- Keep the port of the URI in the `Host` header when it is not the default one
+
 ### Added
 ### Changed
 ### Deleted

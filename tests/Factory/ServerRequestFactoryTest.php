@@ -54,6 +54,20 @@ class ServerRequestFactoryTest extends ServerRequestFactoryTestCase
         $this->assertEquals('1.0', $request->getProtocolVersion());
     }
 
+    public function testCreateFromGlobalsKeepsHostHeader()
+    {
+        $_SERVER = Environment::mock(['HTTP_HOST' => 'example.com', 'SERVER_PORT' => 8080]);
+        $request = ServerRequestFactory::createFromGlobals();
+
+        $this->assertSame('example.com', $request->getHeaderLine('Host'));
+        $this->assertSame(8080, $request->getUri()->getPort());
+
+        $_SERVER = Environment::mock(['HTTP_HOST' => 'example.com:8080', 'SERVER_PORT' => 8080]);
+        $request = ServerRequestFactory::createFromGlobals();
+
+        $this->assertSame('example.com:8080', $request->getHeaderLine('Host'));
+    }
+
     public function testCreateFromGlobals()
     {
         $GLOBALS['getallheaders_return'] = [

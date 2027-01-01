@@ -18,6 +18,7 @@ use Psr\Http\Message\UploadedFileInterface;
 use Psr\Http\Message\UriInterface;
 use Slim\Psr7\Interfaces\HeadersInterface;
 
+use function count;
 use function get_class;
 use function gettype;
 use function is_array;
@@ -27,8 +28,10 @@ use function is_string;
 use function ltrim;
 use function parse_str;
 use function preg_match;
+use function preg_replace;
 use function sprintf;
 use function str_replace;
+use function strtolower;
 
 class Request extends Message implements ServerRequestInterface
 {
@@ -97,9 +100,40 @@ class Request extends Message implements ServerRequestInterface
             $this->protocolVersion = str_replace('HTTP/', '', $serverParams['SERVER_PROTOCOL']);
         }
 
-        if (!$this->headers->hasHeader('Host') || $this->uri->getHost() !== '') {
-            $this->headers->setHeader('Host', $this->uri->getHost());
+        if (
+            !$this->headers->hasHeader('Host')
+            || ($this->uri->getHost() !== '' && !$this->hostHeaderMatches($this->uri->getHost()))
+        ) {
+            $this->headers->setHeader('Host', $this->getHostFromUri($this->uri));
         }
+    }
+
+    /**
+     * Returns the value of the Host header for the given URI, with the port when it is not the default one.
+     */
+    private function getHostFromUri(UriInterface $uri): string
+    {
+        $host = $uri->getHost();
+
+        if ($host !== '' && $uri->getPort() !== null) {
+            $host .= ':' . $uri->getPort();
+        }
+
+        return $host;
+    }
+
+    /**
+     * Whether the Host header names the given host, whatever its port.
+     */
+    private function hostHeaderMatches(string $host): bool
+    {
+        $values = $this->headers->getHeader('Host');
+
+        if (count($values) !== 1) {
+            return false;
+        }
+
+        return strtolower((string) preg_replace('/:\d*$/', '', $values[0])) === strtolower($host);
     }
 
     /**
@@ -222,12 +256,12 @@ class Request extends Message implements ServerRequestInterface
         $clone->uri = $uri;
 
         if (!$preserveHost && $uri->getHost() !== '') {
-            $clone->headers->setHeader('Host', $uri->getHost());
+            $clone->headers->setHeader('Host', $this->getHostFromUri($uri));
             return $clone;
         }
 
         if (($uri->getHost() !== '' && !$this->hasHeader('Host') || $this->getHeaderLine('Host') === '')) {
-            $clone->headers->setHeader('Host', $uri->getHost());
+            $clone->headers->setHeader('Host', $this->getHostFromUri($uri));
             return $clone;
         }
 
