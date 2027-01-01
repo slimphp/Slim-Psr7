@@ -67,6 +67,26 @@ class RequestTest extends TestCase
         $this->assertEquals('example.com', $request->getHeaderLine('Host'));
     }
 
+    public function testAddsHostHeaderWithNonDefaultPortFromUri()
+    {
+        $uri = (new UriFactory())->createUri('http://example.com:8080/foo');
+        $request = new Request('GET', $uri, new Headers(), [], [], (new StreamFactory())->createStream());
+
+        $this->assertSame('example.com:8080', $request->getHeaderLine('Host'));
+    }
+
+    public function testWithUriSetsHostHeaderWithNonDefaultPort()
+    {
+        $request = $this->requestFactory();
+
+        $clone = $request->withUri((new UriFactory())->createUri('http://example2.com:8080/test'));
+        $this->assertSame('example2.com:8080', $clone->getHeaderLine('Host'));
+
+        $uri = (new UriFactory())->createUri('http://example2.com:8080/test');
+        $clone = $request->withoutHeader('Host')->withUri($uri, true);
+        $this->assertSame('example2.com:8080', $clone->getHeaderLine('Host'));
+    }
+
     public function testGetMethod()
     {
         $this->assertEquals('GET', $this->requestFactory()->getMethod());
